@@ -4,6 +4,8 @@
 
 Rational choice, revealed preference and the aggregation of preferences, in Lean 4 on top of Mathlib.
 
+**[Tour with examples](https://moenarch-research.github.io/choice-functions/)** · [all definitions and theorems](https://moenarch-research.github.io/choice-functions/reference/)
+
 ## Contents
 
 | Module | What it covers |
@@ -54,6 +56,16 @@ In Arrow’s theorem the voters are finite in number, each voter has a weak orde
 Order density is meant in Debreu’s sense: the element between a better and a worse alternative may be indifferent to one of them. The utility functions that it gives need not be continuous.
 
 Not covered: choice from budget sets and demand theory, the strong axiom of revealed preference, continuous utility functions, expected utility, strategic voting and the Gibbard–Satterthwaite theorem.
+
+## Related work
+
+* [cslib-community/cslib-frontier](https://github.com/cslib-community/cslib-frontier) has Arrow’s theorem for strict and for weak orders, the rules given by ultrafilters for infinitely many voters, May’s theorem, the Condorcet cycle and the Gibbard–Satterthwaite theorem.
+* [samyooole/economic-primitives](https://github.com/samyooole/economic-primitives) proves that choices satisfy the weak axiom iff a preference rationalises them.
+* [matheconlib/matheconlib](https://github.com/matheconlib/matheconlib) studies choice functions for matching markets, among them path independence and its equivalence to substitutability with consistency.
+* [danlyng/Econlib](https://github.com/danlyng/Econlib) has May’s theorem for set-valued rules and several notions of strategy-proofness. [DominikPeters/SocialChoiceLean](https://github.com/DominikPeters/SocialChoiceLean) is about voting rules.
+* [asouther4/lean-social-choice](https://github.com/asouther4/lean-social-choice), for Lean 3, has Arrow’s theorem and Sen’s theorem on the existence of a choice function.
+
+This library puts single choice, utility and voting next to each other. For choice functions it has Sen’s conditions `α`, `β`, `γ` and `δ` and their relation to preferences of different strength.
 
 ## Checks
 
