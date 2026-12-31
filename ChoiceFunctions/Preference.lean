@@ -75,8 +75,10 @@ def maximal (R : X → X → Prop) (S : Set X) : Set X := {x | x ∈ S ∧ ∀ y
 instance [DecidableRel R] : DecidableRel (Strict R) :=
   fun x y => inferInstanceAs (Decidable (R x y ∧ ¬ R y x))
 
+/-- Nothing is better than itself. -/
 theorem Strict.irrefl (x : X) : ¬ Strict R x x := fun h => h.2 h.1
 
+/-- Of two alternatives at most one is better than the other. -/
 theorem Strict.asymm (h : Strict R x y) : ¬ Strict R y x := fun h' => h.2 h'.1
 
 namespace IsWeakOrder
@@ -84,14 +86,18 @@ namespace IsWeakOrder
 variable (h : IsWeakOrder R)
 include h
 
+/-- A weak order is reflexive. -/
 theorem refl (x : X) : R x x := (h.total x x).elim id id
 
+/-- In a weak order, `x` is not at least as good as `y` iff `y` is better. -/
 theorem not_iff : ¬ R x y ↔ Strict R y x :=
   ⟨fun h' => ⟨(h.total x y).resolve_left h', h'⟩, fun h' => h'.2⟩
 
+/-- If `x` is better than `y`, and `y` is at least as good as `z`, then `x` is better than `z`. -/
 theorem strict_of_strict_of_le (h₁ : Strict R x y) (h₂ : R y z) : Strict R x z :=
   ⟨h.trans _ _ _ h₁.1 h₂, fun h₃ => h₁.2 (h.trans _ _ _ h₂ h₃)⟩
 
+/-- If `x` is at least as good as `y`, and `y` is better than `z`, then `x` is better than `z`. -/
 theorem strict_of_le_of_strict (h₁ : R x y) (h₂ : Strict R y z) : Strict R x z :=
   ⟨h.trans _ _ _ h₁ h₂.1, fun h₃ => h₂.2 (h.trans _ _ _ h₃ h₁)⟩
 
@@ -117,8 +123,10 @@ theorem QuasiTransitive.acyclic (h : QuasiTransitive R) : Acyclic (Strict R) := 
     | tail _ h₂ ih => exact h _ _ _ ih h₂
   exact Strict.irrefl x (this hx)
 
+/-- Greatest elements of a set belong to it. -/
 theorem greatest_subset : greatest R S ⊆ S := fun _ h => h.1
 
+/-- Maximal elements of a set belong to it. -/
 theorem maximal_subset : maximal R S ⊆ S := fun _ h => h.1
 
 /-- Greatest elements are maximal. -/

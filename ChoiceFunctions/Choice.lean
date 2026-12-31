@@ -115,20 +115,26 @@ def base [DecidableEq X] (x y : X) : Prop := x ∈ C {x, y}
 
 variable {C}
 
+/-- Only available alternatives are chosen. -/
 theorem mem_of_mem (h : x ∈ C S) : x ∈ S := C.subset' S h
 
+/-- From the empty set nothing is chosen. -/
 @[simp]
 theorem apply_empty : C ∅ = ∅ := subset_empty.1 (C.subset' ∅)
 
+/-- A single alternative is chosen. -/
 @[simp]
 theorem apply_singleton (x : X) : C {x} = {x} :=
   (subset_singleton_iff.1 (C.subset' {x})).resolve_left
     (C.nonempty' _ (singleton_nonempty x)).ne_empty
 
+/-- If `R` rationalises `C`, then `x` is chosen iff it is available and at least as good as
+everything that is available. -/
 theorem Rationalizes.mem_iff (h : C.Rationalizes R) : x ∈ C S ↔ x ∈ S ∧ ∀ y ∈ S, R x y := by
   have := Set.ext_iff.1 (h S) x
   simpa [greatest] using this
 
+/-- A preference that rationalises a choice function is reflexive. -/
 theorem Rationalizes.refl (h : C.Rationalizes R) (x : X) : R x x := by
   have : x ∈ C {x} := by simp
   exact (h.mem_iff.1 this).2 x (mem_singleton_self x)
@@ -143,6 +149,7 @@ theorem Rationalizes.eq_base (h : C.Rationalizes R) : R = C.base := by
   rw [base, h.mem_iff]
   simp [h.refl]
 
+/-- A preference that rationalises a choice function compares any two alternatives. -/
 theorem Rationalizes.total (h : C.Rationalizes R) (x y : X) : R x y ∨ R y x := by
   obtain ⟨z, hz⟩ := C.nonempty' {x, y} (insert_nonempty _ _)
   have hz' := h.mem_iff.1 hz
@@ -152,9 +159,11 @@ theorem Rationalizes.total (h : C.Rationalizes R) (x y : X) : R x y ∨ R y x :=
     exact .inr (hz'.2 x (by simp))
 
 omit [DecidableEq X] in
+/-- Choices that some preference rationalises have property `α`. -/
 theorem Rationalizes.alpha (h : C.Rationalizes R) : C.Alpha := fun _ _ _ hTS hx hxS =>
   h.mem_iff.2 ⟨hx, fun y hy => (h.mem_iff.1 hxS).2 y (hTS hy)⟩
 
+/-- Choices that some preference rationalises have property `γ`. -/
 theorem Rationalizes.gamma (h : C.Rationalizes R) : C.Gamma := fun _ _ _ hS hT => by
   rw [h.mem_iff] at hS hT ⊢
   refine ⟨mem_union_left _ hS.1, fun y hy => ?_⟩
@@ -391,6 +400,7 @@ section BreakTies
 
 variable [LinearOrder X]
 
+/-- After breaking the ties, the least of the chosen alternatives is left. -/
 theorem mem_breakTies : x ∈ C.breakTies S ↔ x ∈ C S ∧ ∀ y ∈ C S, x ≤ y := by
   change x ∈ (if h : (C S).Nonempty then {(C S).min' h} else ∅ : Finset X) ↔ _
   split_ifs with h
@@ -404,6 +414,7 @@ theorem mem_breakTies : x ∈ C.breakTies S ↔ x ∈ C S ∧ ∀ y ∈ C S, x �
 /-- Breaking ties selects from the original choices. -/
 theorem breakTies_subset : C.breakTies S ⊆ C S := fun _ h => (mem_breakTies.1 h).1
 
+/-- After breaking the ties there are no ties. -/
 theorem resolute_breakTies : C.breakTies.Resolute := fun S hS => by
   refine ⟨(C S).min' (C.nonempty' S hS), ?_⟩
   change (if h : (C S).Nonempty then {(C S).min' h} else ∅ : Finset X) = _
@@ -434,6 +445,7 @@ def ofPreference (R : X → X → Prop) [DecidableRel R] (hR : ∀ x y, R x y �
     obtain ⟨x, hx, h'⟩ := (greatest_nonempty_iff_acyclic hR).2 h S S.finite_toSet hS
     exact ⟨x, mem_filter.2 ⟨hx, h'⟩⟩
 
+/-- The choice function of a preference is rationalised by it. -/
 theorem rationalizes_ofPreference (R : X → X → Prop) [DecidableRel R] (hR : ∀ x y, R x y ∨ R y x)
     (h : Acyclic (Strict R)) : (ofPreference R hR h).Rationalizes R := by
   intro S
