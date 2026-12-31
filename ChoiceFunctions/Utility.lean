@@ -58,6 +58,7 @@ namespace Represents
 
 variable {K : Type*} [LinearOrder K] {u : X → K}
 
+/-- If `u` represents `R`, then `x` is better than `y` iff its utility is larger. -/
 theorem strict_iff (h : Represents u R) (x y : X) : Strict R x y ↔ u y < u x := by
   rw [Strict, h, h, not_le]
   exact ⟨fun h => h.2, fun h => ⟨h.le, h⟩⟩
@@ -211,6 +212,7 @@ theorem exists_utility_iff :
 matters only for equal amounts of the first. -/
 def lexicographic (x y : ℝ × ℝ) : Prop := y.1 < x.1 ∨ y.1 = x.1 ∧ y.2 ≤ x.2
 
+/-- The lexicographic preference is a weak order. -/
 theorem isWeakOrder_lexicographic : IsWeakOrder lexicographic where
   total x y := by
     rcases lt_trichotomy x.1 y.1 with h | h | h

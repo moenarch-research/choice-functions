@@ -138,4 +138,78 @@ example : (table 0 1 0 2).Alpha ∧ (table 0 1 0 2).Gamma ∧ (table 0 1 0 2).De
 /-- The choices of a weak order with a tie at the top. -/
 example : (table 0 1 1 2).Warp ∧ (table 0 1 1 2).PathIndependent := by decide +kernel
 
+/-! ### The base relation and all 512 relations -/
+
+instance (C : ChoiceFunction (Fin 3)) (R : Fin 3 → Fin 3 → Prop) [DecidableRel R] :
+    Decidable (C.Rationalizes R) :=
+  decidable_of_iff (∀ S, C S = S.filter fun x => ∀ y ∈ S, R x y) <| by
+    refine forall_congr' fun S => ?_
+    rw [← Finset.coe_inj, Finset.coe_filter]
+    rfl
+
+instance (C : ChoiceFunction (Fin 3)) : DecidableRel C.base :=
+  fun x y => inferInstanceAs (Decidable (x ∈ C {x, y}))
+
+/-- The relation whose nine truth values are the binary digits of `n`. -/
+def relation (n : ℕ) (x y : Fin 3) : Prop := n.testBit (3 * x + y) = true
+
+instance (n : ℕ) : DecidableRel (relation n) := fun _ _ => inferInstanceAs (Decidable (_ = true))
+
+-- If any of the 512 relations rationalises the choices, then the base relation does, and no other
+-- one does. This holds for all 189 choice functions.
+#guard count (fun C => decide (C.Rationalizes C.base)) = 25
+#guard count (fun C => ((List.range 512).filter fun n => C.Rationalizes (relation n)).length =
+  if C.Rationalizes C.base then 1 else 0) = 189
+
+/-! ### Preferences -/
+
+instance (R : Fin 3 → Fin 3 → Prop) [DecidableRel R] : DecidableRel (Indiff R) :=
+  fun x y => inferInstanceAs (Decidable (R x y ∧ R y x))
+
+instance (R : Fin 3 → Fin 3 → Prop) [DecidableRel R] : Decidable (IsWeakOrder R) :=
+  decidable_of_iff ((∀ x y, R x y ∨ R y x) ∧ ∀ x y z, R x y → R y z → R x z)
+    ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.total, h.trans⟩⟩
+
+/-- 13 of the 512 relations are weak orders. In six of them no two different alternatives are
+indifferent, in six there is one pair of them, and in one all three are indifferent. -/
+example :
+    let ties := ((List.range 512).filter fun n => IsWeakOrder (relation n)).map fun n =>
+      #{q : Fin 3 × Fin 3 | q.1 < q.2 ∧ Indiff (relation n) q.1 q.2}
+    (ties.length, ties.count 0, ties.count 1, ties.count 3) = (13, 6, 6, 1) := by
+  decide +kernel
+
+/-- For a total relation exactly one of three cases holds for `x` and `y`: one of them is better,
+the other one is, or they are indifferent. -/
+example : ∀ n ∈ List.range 512, (∀ x y, relation n x y ∨ relation n y x) → ∀ x y,
+    [decide (Strict (relation n) x y), decide (Strict (relation n) y x),
+      decide (Indiff (relation n) x y)].count true = 1 := by
+  decide +kernel
+
+/-! ### Condorcet winners for three voters -/
+
+/-- The six orders without ties, as utilities. -/
+def ranking : Fin 6 → Fin 3 → ℕ :=
+  ![![2, 1, 0], ![2, 0, 1], ![1, 2, 0], ![0, 2, 1], ![1, 0, 2], ![0, 1, 2]]
+
+/-- The profile of three voters with these orders. -/
+def profile (v : Fin 3 → Fin 6) (i : Fin 3) : WeakOrder (Fin 3) := .ofUtility (ranking (v i))
+
+instance (v : Fin 3 → Fin 6) (x : Fin 3) : Decidable (CondorcetWinner (profile v) x) :=
+  decidable_of_iff (∀ y, y ≠ x → #{i | ranking (v i) x < ranking (v i) y} <
+      #{i | ranking (v i) y < ranking (v i) x}) <| by
+    refine forall_congr' fun y => imp_congr_right fun _ => ?_
+    rw [strict_majority_iff]
+    simp only [profile, WeakOrder.ofUtility_prefers]
+
+/-- An alternative that two of three voters have on the first place is the winner. -/
+example : ∀ v : Fin 3 → Fin 6, ∀ x, 2 ≤ #{i | ranking (v i) x = 2} →
+    CondorcetWinner (profile v) x := by decide +kernel
+
+/-- **The paradox of voting in numbers.** Of the 216 profiles 204 have exactly one winner, and the
+other 12 have none. This is the known probability 1/18 of the paradox for three voters. -/
+example : (univ.filter fun v : Fin 3 → Fin 6 =>
+      #{x | CondorcetWinner (profile v) x} = 1).card = 204 ∧
+    (univ.filter fun v : Fin 3 → Fin 6 =>
+      #{x | CondorcetWinner (profile v) x} = 0).card = 12 := by decide +kernel
+
 end ChoiceFunctionsTest.Exhaustive

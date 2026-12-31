@@ -64,21 +64,28 @@ def ofUtility {K : Type*} [LinearOrder K] (u : X → K) : WeakOrder X where
   rel x y := u y ≤ u x
   isWeakOrder := ⟨fun x y => le_total (u y) (u x), fun _ _ _ h₁ h₂ => h₂.trans h₁⟩
 
+/-- In the order of a utility function, `x` is at least as good as `y` if its utility is at least as
+large. -/
 theorem ofUtility_rel {K : Type*} [LinearOrder K] {u : X → K} {x y : X} :
     (ofUtility u).rel x y ↔ u y ≤ u x := Iff.rfl
 
+/-- In the order of a utility function, `x` is preferred to `y` if its utility is larger. -/
 theorem ofUtility_prefers {K : Type*} [LinearOrder K] {u : X → K} {x y : X} :
     (ofUtility u).Prefers x y ↔ u y < u x :=
   ⟨fun h => not_le.1 h.2, fun h => ⟨h.le, not_le.2 h⟩⟩
 
+/-- If `x` is not at least as good as `y`, then `y` is preferred to `x`, and conversely. -/
 theorem not_rel {r : WeakOrder X} {x y : X} : ¬ r.rel x y ↔ r.Prefers y x := r.isWeakOrder.not_iff
 
+/-- If `x` is not preferred to `y`, then `y` is at least as good as `x`, and conversely. -/
 theorem not_prefers {r : WeakOrder X} {x y : X} : ¬ r.Prefers x y ↔ r.rel y x := by
   rw [← not_rel, not_not]
 
+/-- Strict preference is transitive. -/
 theorem Prefers.trans {r : WeakOrder X} {x y z : X} (h : r.Prefers x y) (h' : r.Prefers y z) :
     r.Prefers x z := r.isWeakOrder.quasiTransitive _ _ _ h h'
 
+/-- Strict preference is asymmetric. -/
 theorem Prefers.not_prefers {r : WeakOrder X} {x y : X} (h : r.Prefers x y) : ¬ r.Prefers y x :=
   Strict.asymm h
 
@@ -115,12 +122,15 @@ def Decisive (S : Set ι) : Prop := ∀ (p : ι → WeakOrder X) (x y : X),
 
 variable {F}
 
+/-- A dictator is a voter who is decisive alone. -/
 theorem isDictator_iff {i : ι} : F.IsDictator i ↔ F.Decisive {i} := by
   simp [IsDictator, Decisive]
 
+/-- A coalition that contains a decisive one is decisive. -/
 theorem Decisive.mono {S T : Set ι} (h : F.Decisive S) (hST : S ⊆ T) : F.Decisive T :=
   fun p x y hp => h p x y fun i hi => hp i (hST hi)
 
+/-- The Pareto principle says that all voters together are decisive. -/
 theorem pareto_iff : F.Pareto ↔ F.Decisive Set.univ := by simp [Pareto, Decisive]
 
 /-- Independence for the strict preference. -/
@@ -336,6 +346,7 @@ def decisiveUltrafilter (hP : F.Pareto) (hI : F.IIA) (hX : 3 ≤ ENat.card X) : 
     fun S => ⟨(decisive_or_compl hP hI hX S).resolve_right, fun h h' =>
       not_decisive_empty hX (Set.inter_compl_self S ▸ Decisive.inter hP hI hX h h')⟩
 
+/-- The members of `decisiveUltrafilter` are the decisive coalitions. -/
 theorem mem_decisiveUltrafilter (hP : F.Pareto) (hI : F.IIA) (hX : 3 ≤ ENat.card X) {S : Set ι} :
     S ∈ decisiveUltrafilter hP hI hX ↔ F.Decisive S := Iff.rfl
 
@@ -374,14 +385,17 @@ def ofUltrafilter (U : Ultrafilter ι) : SocialWelfareFunction ι X := fun p =>
     isWeakOrder.trans := fun x y z h₁ h₂ => (h₁.and h₂).mono fun i h =>
         (p i).isWeakOrder.trans x y z h.1 h.2 }
 
+/-- The society prefers `x` to `y` if almost all voters do. -/
 theorem ofUltrafilter_prefers {U : Ultrafilter ι} {p : ι → WeakOrder X} {x y : X} :
     (ofUltrafilter U p).Prefers x y ↔ ∀ᶠ i in U, (p i).Prefers x y := by
   simp only [← WeakOrder.not_rel, Ultrafilter.eventually_not]
   exact Iff.rfl
 
+/-- The social welfare function of an ultrafilter satisfies the Pareto principle. -/
 theorem pareto_ofUltrafilter (U : Ultrafilter ι) : (ofUltrafilter (X := X) U).Pareto :=
   fun _ _ _ h => ofUltrafilter_prefers.2 (.of_forall h)
 
+/-- The social welfare function of an ultrafilter is independent of irrelevant alternatives. -/
 theorem iia_ofUltrafilter (U : Ultrafilter ι) : (ofUltrafilter (X := X) U).IIA :=
   fun _ _ _ _ h => Filter.eventually_congr (.of_forall fun i => (h i).1)
 

@@ -141,14 +141,17 @@ theorem eq_one_of_sum_pos (ha : Anonymous f) (hn : Neutral f) (hr : PositivelyRe
     decide
 
 omit [DecidableEq ι] in
+/-- Simple majority voting counts all voters the same. -/
 theorem anonymous_simpleMajority : Anonymous (simpleMajority (ι := ι)) := fun σ v => by
   simp only [simpleMajority, Function.comp_apply]
   rw [Equiv.sum_comp σ fun i => (v i : ℤ)]
 
 omit [DecidableEq ι] in
+/-- Simple majority voting treats both alternatives the same. -/
 theorem neutral_simpleMajority : Neutral (simpleMajority (ι := ι)) := fun v => by
   simp only [simpleMajority, Pi.neg_apply, SignType.coe_neg, sum_neg_distrib, Left.sign_neg]
 
+/-- In simple majority voting a single vote breaks a tie. -/
 theorem positivelyResponsive_simpleMajority : PositivelyResponsive (simpleMajority (ι := ι)) := by
   intro v i s hs h
   rw [simpleMajority, sign_nonneg_iff] at h
@@ -199,10 +202,12 @@ def CondorcetWinner (p : ι → WeakOrder X) (x : X) : Prop := ∀ y, y ≠ x �
 
 variable {p q : ι → WeakOrder X} {x y : X}
 
+/-- The majority relation compares any two alternatives. -/
 theorem majority_total (p : ι → WeakOrder X) (x y : X) : majority p x y ∨ majority p y x :=
   le_total _ _
 
 open scoped Classical in
+/-- A strict majority means that more voters prefer `x` to `y` than `y` to `x`. -/
 theorem strict_majority_iff :
     Strict (majority p) x y ↔ #{i | (p i).Prefers y x} < #{i | (p i).Prefers x y} :=
   ⟨fun h => not_le.1 h.2, fun h => ⟨h.le, not_le.2 h⟩⟩
